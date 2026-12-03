@@ -1,6 +1,6 @@
 #pragma once
 
-// CareBridge AI web app, embedded as HTML.
+// CareBridge AI HTML page embedded as a C++ string.
 inline constexpr char kCareBridgeHtml[] = R"CAREBRIDGE_HTML(<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>CareBridge AI</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -739,5 +739,5 @@ renderAll();
 })();
 </script>
 
-</body></html>)CAREBRIDGE_HTML";
-
+</body></html>
+)CAREBRIDGE_HTML";
