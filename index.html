@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b7a75">
+  <meta name="description" content="CareBridge AI healthcare dashboard demo">
+  <title>CareBridge AI — Patient Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="shell">
+    <header class="top" id="top"></header>
+    <main id="screen" tabindex="-1"></main>
+    <nav id="nav" aria-label="Main navigation"></nav>
+    <div id="scrim"></div>
+    <div id="sheet" role="dialog" aria-modal="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
