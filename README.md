@@ -18,7 +18,7 @@ python -m http.server 5500
 Open `http://localhost:5500`.
 
 ## Demo data and safety
-- Names, doctors, facilities, appointments and health records shown in the UI are fictional demo content.
+- Names, doctors, facilities, appointments and health records shown in the UI are fictional demo content. 
 - Appointment and reminder data in the existing prototype is stored in browser `localStorage`.
 - Emergency assistance is a directory/demo notice only. It does not send an SOS, share location, call a hospital, or dispatch an ambulance.
 - The doctor consultation interaction is explicitly marked as a demo; it does not connect a clinician.
