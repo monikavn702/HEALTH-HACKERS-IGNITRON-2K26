@@ -1,98 +1,300 @@
-# CareBridge AI — Frontend
+# CareBridge AI — Backend
 
-This folder contains the frontend only. It keeps the original self-contained HTML application's booking, records, profile, reminder, doctor search, multilingual UI, and local demo flows while adding a responsive desktop dashboard layout.
+A beginner-friendly Node.js + Express backend for the existing CareBridge AI HTML prototype.
 
-## Files
-- `index.html` — page shell
-- `styles.css` — original visual system plus responsive dashboard refinements
-- `app.js` — existing UI state, translations, demo data, navigation and interactions
-- `api.js` — REST API adapter matching the backend routes documented in the team's backend README
+**The frontend HTML is not modified.** Keep this `backend/` folder separate from the existing HTML file.
 
-## Run locally
-Use VS Code Live Server, or from this folder run:
+## What this backend provides
+
+- Patient registration and login
+- Patient profile read/update
+- Create, list, and cancel appointments
+- Create, list, update, and delete medicine reminders
+- Create and list health-record metadata
+- Persistent storage in a local JSON file
+
+This is a hackathon demonstration backend. It does not connect to hospitals, pharmacies, laboratories, emergency services, or real medical systems. It does not diagnose conditions, recommend treatment, or send reminder notifications.
+
+## Requirements
+
+- Node.js 18 or newer
+- npm (installed with Node.js)
+- Terminal / Command Prompt
+
+Check your versions:
 
 ```bash
-python -m http.server 5500
+node --version
+npm --version
 ```
 
-Open `http://localhost:5500`.
+## 1. Install
 
-## Demo data and safety
-- Names, doctors, facilities, appointments and health records shown in the UI are fictional demo content. 
-- Appointment and reminder data in the existing prototype is stored in browser `localStorage`.
-- Emergency assistance is a directory/demo notice only. It does not send an SOS, share location, call a hospital, or dispatch an ambulance.
-- The doctor consultation interaction is explicitly marked as a demo; it does not connect a clinician.
-- The AI assistant page is intentionally non-functional until a real, approved AI backend endpoint is implemented. It does not generate fabricated answers.
-- Do not enter real patient information or credentials into this hackathon demo.
+Open a terminal in this `backend` folder:
 
-## Backend integration
-`api.js` exposes `window.CareBridgeAPI`. It matches the routes in the backend README:
+```bash
+npm install
+```
 
-| Method | Path | Frontend helper |
+## 2. Set a private JWT secret
+
+The server refuses to start without a secret. Do not commit your secret to GitHub.
+
+**macOS / Linux:**
+
+```bash
+export JWT_SECRET="$(node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\")"
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:JWT_SECRET = node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Keep the same terminal open while running the server. If you open a new terminal, set the variable again.
+
+## 3. Start the server
+
+```bash
+npm start
+```
+
+Expected message:
+
+```text
+CareBridge AI backend listening at http://localhost:5000
+```
+
+Check the server in a browser:
+
+```text
+http://localhost:5000/api/health
+```
+
+## API routes
+
+All routes use the `/api` prefix. Registration and login are public. Every other route requires this header:
+
+```text
+Authorization: Bearer YOUR_TOKEN
+```
+
+Also send `Content-Type: application/json` for JSON request bodies.
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register` | `register(payload)` |
-| POST | `/api/auth/login` | `login(payload)` |
-| GET | `/api/patient/profile` | `getProfile()` |
-| PUT | `/api/patient/profile` | `updateProfile(payload)` |
-| GET / POST | `/api/appointments` | `getAppointments()` / `createAppointment(payload)` |
-| PATCH / DELETE | `/api/appointments/:id/cancel` or `/api/appointments/:id` | `cancelAppointment(id)` / `deleteAppointment(id)` |
-| GET / POST | `/api/reminders` | `getReminders()` / `createReminder(payload)` |
-| PATCH / DELETE | `/api/reminders/:id` | `updateReminder(id, payload)` / `deleteReminder(id)` |
-| GET / POST | `/api/records` | `getRecords()` / `createRecord(payload)` |
+| GET | `/api/health` | Check server status |
+| POST | `/api/auth/register` | Create patient account |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/patient/profile` | Read your profile |
+| PUT | `/api/patient/profile` | Update your profile |
+| GET | `/api/appointments` | List your appointments |
+| POST | `/api/appointments` | Create appointment |
+| PATCH | `/api/appointments/:id/cancel` | Cancel appointment |
+| DELETE | `/api/appointments/:id` | Also cancels appointment |
+| GET | `/api/reminders` | List medicine reminders |
+| POST | `/api/reminders` | Create reminder |
+| PATCH | `/api/reminders/:id` | Update reminder |
+| DELETE | `/api/reminders/:id` | Delete reminder |
+| GET | `/api/records` | List health records |
+| POST | `/api/records` | Add health-record metadata |
 
-Set the backend URL before the scripts load if it differs from the default:
+### Request examples
 
-```html
-<script>window.CAREBRIDGE_API_BASE = "http://localhost:5000/api";</script>
-<script src="./api.js"></script>
-<script src="./app.js"></script>
+Register:
+
+```json
+{
+  "name": "Demo Patient",
+  "email": "demo.patient@example.test",
+  "password": "DemoPass123"
+}
 ```
 
-After successful login or registration, store the returned token:
+Login:
 
-```js
-const result = await CareBridgeAPI.login({ email, password });
-CareBridgeAPI.setToken(result.token);
+```json
+{
+  "email": "demo.patient@example.test",
+  "password": "DemoPass123"
+}
 ```
 
-Example read:
+Update profile:
 
-```js
-const { profile } = await CareBridgeAPI.getProfile();
+```json
+{
+  "phone": "9000000000",
+  "age": 25,
+  "bloodGroup": "B+",
+  "allergies": "None listed",
+  "emergencyContactName": "Demo Contact",
+  "emergencyContactPhone": "9000000001"
+}
 ```
 
-Example create appointment (field names intentionally match the existing booking form and backend contract):
+Create an appointment. The `doc` value matches the numeric doctor IDs in the current HTML demo. For a radiology appointment, send `scan` instead of `doc`.
 
-```js
-await CareBridgeAPI.createAppointment({
-  type: "inperson",
-  doc: 1,
-  date: "2027-01-15",
-  time: "10:30"
+```json
+{
+  "type": "inperson",
+  "doc": 1,
+  "date": "2027-01-15",
+  "time": "10:30"
+}
+```
+
+Radiology appointment:
+
+```json
+{
+  "type": "radiology",
+  "scan": "usg",
+  "date": "2027-01-15",
+  "time": "11:00"
+}
+```
+
+Create a medicine reminder:
+
+```json
+{
+  "name": "Demo medicine",
+  "dose": "As entered by the demo user",
+  "time": "08:00"
+}
+```
+
+Add a health record:
+
+```json
+{
+  "category": "lab",
+  "title": "Demo blood test report",
+  "date": "2027-01-15",
+  "details": "Fictional sample metadata only."
+}
+```
+
+## 4. Test using curl
+
+Register and capture the token from the JSON response:
+
+```bash
+curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Demo Patient","email":"demo.patient@example.test","password":"DemoPass123"}'
+```
+
+Copy the returned `token`. In the examples below replace `PASTE_TOKEN_HERE`.
+
+Read profile:
+
+```bash
+curl http://localhost:5000/api/patient/profile \
+  -H "Authorization: Bearer PASTE_TOKEN_HERE"
+```
+
+Create appointment:
+
+```bash
+curl -X POST http://localhost:5000/api/appointments \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer PASTE_TOKEN_HERE" \
+  -d '{"type":"inperson","doc":1,"date":"2027-01-15","time":"10:30"}'
+```
+
+List appointments:
+
+```bash
+curl http://localhost:5000/api/appointments \
+  -H "Authorization: Bearer PASTE_TOKEN_HERE"
+```
+
+Create reminder:
+
+```bash
+curl -X POST http://localhost:5000/api/reminders \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer PASTE_TOKEN_HERE" \
+  -d '{"name":"Demo medicine","dose":"Demo dose","time":"08:00"}'
+```
+
+Add a record:
+
+```bash
+curl -X POST http://localhost:5000/api/records \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer PASTE_TOKEN_HERE" \
+  -d '{"category":"lab","title":"Demo report","date":"2027-01-15","details":"Fictional data"}'
+```
+
+## 5. How the frontend teammate can connect later
+
+The current HTML is a self-contained demo. Its appointments and reminders are held in browser `localStorage` under keys such as `healora_appts` and `healora_alarms`; it also includes hard-coded sample profile and record content. It does not currently call a backend API.
+
+The frontend teammate can later add a small API helper and call the routes above. Example:
+
+```javascript
+const API_BASE = "http://localhost:5000/api";
+
+async function apiRequest(path, options = {}) {
+  const token = localStorage.getItem("carebridge_token");
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Request failed");
+  return result;
+}
+
+// Example: create an appointment
+const result = await apiRequest("/appointments", {
+  method: "POST",
+  body: JSON.stringify({
+    type: "inperson",
+    doc: 1,
+    date: "2027-01-15",
+    time: "10:30"
+  })
 });
 ```
 
-### Integration checklist
-1. Confirm the backend is running at `http://localhost:5000`.
-2. Configure backend CORS for the exact frontend origin, e.g. `http://localhost:5500`.
-3. Add a real login/register screen and call the auth helpers; store only the short-lived demo token as described by the backend team.
-4. Replace the `localStorage` reads/writes for appointments, reminders and profile with the corresponding API calls. Keep a visible loading, empty, success and error state.
-5. Map backend response objects to the UI's existing model. The current displayed patient profile (“Anita Rao”) is fictional sample data and must not be treated as the authenticated account.
-6. Ask the backend teammate to provide an explicitly scoped, reviewed AI endpoint before enabling the assistant input. Never show a fabricated answer.
-7. Use verified provider/hospital integrations and real operational procedures before enabling live consultations or emergency actions.
+After a successful registration/login, store the returned token:
 
-## Test checklist
-- [ ] Open on a narrow mobile viewport and a laptop viewport.
-- [ ] Navigate all five bottom/side navigation items.
-- [ ] Search doctors and specialties.
-- [ ] Create and cancel a demo appointment.
-- [ ] Add, toggle, test and delete a demo medicine reminder.
-- [ ] Open each health-record tab and profile screen.
-- [ ] Switch available interface languages.
-- [ ] Open the emergency panel and confirm it clearly states no alert is sent.
-- [ ] Open the AI assistant and confirm the input remains disabled until an AI service is connected.
-- [ ] In browser DevTools, check for console errors and verify no API calls are made in demo mode.
-- [ ] With backend running and CORS configured, test each `CareBridgeAPI` helper from the browser console using fictional data.
+```javascript
+localStorage.setItem("carebridge_token", result.token);
+```
 
-## Notes
-This is a hackathon frontend prototype, not a clinical product. It has not been validated for healthcare compliance, clinical use, accessibility certification, or production security.
+The token is a short-lived demo bearer token. For a real application, use a reviewed authentication/session design and avoid storing long-lived credentials in browser storage.
+
+**Important mapping from the existing HTML:**
+
+- Appointment fields already use `type`, `doc` (doctor ID) or `scan`, `date`, and `time`.
+- Medicine alarm fields already use `name`, `dose`, `time`, and `on`.
+- The HTML's displayed profile is sample content for “Anita Rao”; backend patient accounts are separate. Do not assume that sample profile belongs to the logged-in person.
+- Existing localStorage data will not automatically move to the server. The frontend teammate must deliberately replace or migrate the relevant read/write logic.
+
+For local browser testing, open the HTML through a local development server (not by changing the backend files). If the browser blocks requests due to origin policy, configure CORS to allow only the exact frontend development origin.
+
+## File guide
+
+- `server.js` — Express app, API routes, validation, password hashing, token authentication, and error handling.
+- `database.js` — creates and reads/writes the JSON database file.
+- `package.json` — dependencies and start scripts.
+- `README.md` — installation, API reference, examples, and frontend connection notes.
+
+## Data and safety notes
+
+- On first run, the app creates `data/db.json`. This file contains demo account/profile information and should not be committed if it contains any real personal data.
+- Passwords are hashed with bcryptjs. Password hashes are never included in API responses.
+- JWT secret is read from the environment, not stored in source code.
+- This JSON-file database is suitable only for a small, single-process hackathon demo. It does not provide database transactions, concurrent-write guarantees, backups, audit controls, encryption at rest, or healthcare compliance.
+- Use fictional demo data only. Do not enter real patient records, real medical reports, or real passwords.
